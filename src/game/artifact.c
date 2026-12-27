@@ -402,8 +402,8 @@ void artifactsCalculateGlaresForRoom(s32 roomnum)
 #ifndef PLATFORM_N64
 							/**
 							 * On PC offer an enhancement to smoothly transition distant
-							 * lights from zero to the full brightness to avoid pop-in.
-							 * Use a quadratic fall off from the original limit of 32576
+							 * lights from zero to full brightness to avoid pop-in. Use
+							 * a quadratic fall off from the original f0 limit of 32576
 							 * to 32704 followed by a floor at 11% brightness since this
 							 * looks natural during the Defection intro.
 							 */
