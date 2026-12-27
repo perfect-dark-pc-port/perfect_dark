@@ -93,6 +93,10 @@ u32 var800a41a4;
 u32 var800a41a8;
 u32 var800a41ac;
 
+#ifndef PLATFORM_N64
+s32 g_EnhancedLightDistance = true;
+#endif
+
 void artifactsClear(void)
 {
 	struct artifact *artifacts = schedGetWriteArtifacts();
@@ -321,7 +325,11 @@ void artifactsCalculateGlaresForRoom(s32 roomnum)
 						y = artifactsFloatToInt(viewtop + (1.0f - spdc[1] * f20) * (viewheight * 0.5f));
 						f0 = (spdc[2] * f20 * 511.0f + 511.0f) * 32.0f;
 
-						if (f0 < 32576.0f) {
+						if (f0 < 32576.0f
+#ifndef PLATFORM_N64
+								* (1 + g_EnhancedLightDistance)
+#endif
+								) {
 							brightnessfrac = 1.0f;
 							tmp2 = (brightnessfrac - 1.00f);
 
@@ -391,6 +399,27 @@ void artifactsCalculateGlaresForRoom(s32 roomnum)
 
 							s1[i * 3 + 1] = sp190 * 255.0f * sp178;
 							s1[i * 3 + 2] = brightnessfrac * tmp3 * sp190 * 64.0f * 1;
+#ifndef PLATFORM_N64
+							/**
+							 * On PC offer an enhancement to smoothly transition distant
+							 * lights from zero to full brightness to avoid pop-in. Use
+							 * a quadratic fall off from the original f0 limit of 32576
+							 * to 32704 followed by a floor at 11% brightness since this
+							 * looks natural during the Defection intro.
+							 */
+							if (g_EnhancedLightDistance && f0 > 32576.0f) {
+								tmp3 = 32768.0f - f0;
+
+								/**
+								 *  Floor of 64 / 192 = 0.33 works out to 0.11 after squaring
+								 */
+								if (tmp3 < 64.0f) tmp3 = 64.0f;
+
+								tmp3 *= 1.0f / 192.0f;
+
+								s1[i * 3 + 1] *= tmp3 *tmp3;
+							}
+#endif
 						}
 					}
 				}
@@ -429,7 +458,11 @@ void artifactsCalculateGlaresForRoom(s32 roomnum)
 									&& xi < (s32)(viewleft + viewwidth)
 									&& yi >= (s32)viewtop
 									&& yi < (s32)(viewtop + viewheight)
-									&& f0 < 32576.0f) {
+									&& f0 < 32576.0f
+#ifndef PLATFORM_N64
+										* (1 + g_EnhancedLightDistance)
+#endif
+									) {
 								index = envGetCurrent()->numsuns;
 								index *= 8;
 								artifact = artifacts;
